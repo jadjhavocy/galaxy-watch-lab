@@ -1,6 +1,8 @@
 package dev.galaxywatchlab.bridge
 
 import android.content.Context
+import dev.galaxywatchlab.gesture.DetectorConfig
+import dev.galaxywatchlab.gesture.Sensitivity
 import dev.galaxywatchlab.gesture.WearConfig
 import dev.galaxywatchlab.gesture.Wrist
 
@@ -15,7 +17,10 @@ data class Settings(
     val pcStream: Boolean = false,
     /** Haptic feedback when a gesture is recognized. */
     val haptics: Boolean = true,
+    val sensitivity: Sensitivity = Sensitivity.NORMAL,
 ) {
+    fun detector() = DetectorConfig().scaled(sensitivity.factor)
+
     fun wear() = WearConfig(
         wrist = wrist,
         crownTowardHand = crownTowardHand ?: (wrist == Wrist.LEFT),
@@ -31,6 +36,7 @@ data class Settings(
             .putBoolean("swap_volume", swapVolume)
             .putBoolean("pc_stream", pcStream)
             .putBoolean("haptics", haptics)
+            .putString("sensitivity", sensitivity.name)
             .apply()
     }
 
@@ -46,6 +52,7 @@ data class Settings(
                 swapVolume = p.getBoolean("swap_volume", false),
                 pcStream = p.getBoolean("pc_stream", false),
                 haptics = p.getBoolean("haptics", true),
+                sensitivity = runCatching { Sensitivity.valueOf(p.getString("sensitivity", "NORMAL")!!) }.getOrDefault(Sensitivity.NORMAL),
             )
         }
     }

@@ -155,6 +155,17 @@ class FlickDetectorTest {
         assertTrue(s.run().accepted().isEmpty())
     }
 
+    @Test fun sensitivityPresetsMoveTheSpeedThreshold() {
+        val s = Synth()
+        s.still(600); s.flick(Axis.Z, 1, amp = 3.0f, returnAmp = 2.0f); s.still(600) // a gentle flick
+        assertTrue(s.run().accepted().isEmpty())
+        assertEquals(1, s.run(DetectorConfig().scaled(Sensitivity.HIGH.factor)).accepted().size)
+        val strong = Synth()
+        strong.still(600); strong.flick(Axis.Z, 1, amp = 4.0f, returnAmp = 2.5f); strong.still(600)
+        assertEquals(1, strong.run().accepted().size)
+        assertTrue(strong.run(DetectorConfig().scaled(Sensitivity.LOW.factor)).accepted().isEmpty())
+    }
+
     @Test fun worksAtTwentyFiveHzToo() {
         val s = Synth(hz = 25)
         s.still(600); s.flick(Axis.Y, -1); s.still(600)

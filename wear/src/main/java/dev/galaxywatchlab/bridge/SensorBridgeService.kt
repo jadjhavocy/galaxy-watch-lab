@@ -129,6 +129,7 @@ class SensorBridgeService : Service(), SensorEventListener {
     /** Runs on the sensor thread. */
     private fun registerSensors() {
         sensors.unregisterListener(this)
+        detector.config = settings.detector()
         detector.reset()
         val gestureUs = 20_000 // 50 Hz: a wrist flick lasts ~100-150 ms
         sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { sensors.registerListener(this, it, gestureUs, sensorHandler) }
@@ -174,7 +175,7 @@ class SensorBridgeService : Service(), SensorEventListener {
         when (result) {
             is DetectionResult.Rejected -> {
                 LiveStatus.rejected.incrementAndGet()
-                LiveStatus.lastReject = result.reason
+                LiveStatus.lastReject = if (result.detail.isEmpty()) result.reason else "${result.reason} ${result.detail}"
             }
             is DetectionResult.Accepted -> {
                 val wear = settings.wear()

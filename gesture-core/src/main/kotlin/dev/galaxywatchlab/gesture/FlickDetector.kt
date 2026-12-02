@@ -76,7 +76,21 @@ data class DetectorConfig(
     val refractoryMs: Int = 350,
     /** If true, an out-only motion without a return also counts as a single flick. */
     val allowSingleLobe: Boolean = false,
-)
+) {
+    /**
+     * Same config with the speed thresholds multiplied by [factor]: < 1 = more sensitive (slower
+     * motions count), > 1 = stricter. Stillness and pose gates are left alone so the protection
+     * against everyday motion stays the same.
+     */
+    fun scaled(factor: Float): DetectorConfig = copy(
+        startThresholdRadS = startThresholdRadS * factor,
+        firstLobeMinRadS = firstLobeMinRadS * factor,
+        returnLobeMinRadS = returnLobeMinRadS * factor,
+    )
+}
+
+/** User-facing presets for [DetectorConfig.scaled]. */
+enum class Sensitivity(val factor: Float) { LOW(1.3f), NORMAL(1.0f), HIGH(0.75f) }
 
 /**
  * Streaming flick detector over gyroscope (+ accelerometer for the pose gate).

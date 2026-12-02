@@ -9,6 +9,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import dev.galaxywatchlab.gesture.Sensitivity
 import dev.galaxywatchlab.gesture.Wrist
 
 /**
@@ -25,6 +26,7 @@ class MainActivity : Activity() {
     private lateinit var volBtn: Button
     private lateinit var pcBtn: Button
     private lateinit var hapticBtn: Button
+    private lateinit var sensBtn: Button
     private var settings = Settings()
 
     private val tick = object : Runnable {
@@ -44,12 +46,16 @@ class MainActivity : Activity() {
         root.addView(status)
 
         startStop = button { toggleService() }
+        sensBtn = button {
+            val all = Sensitivity.entries
+            update(settings.copy(sensitivity = all[(all.indexOf(settings.sensitivity) + 1) % all.size]))
+        }
         wristBtn = button { update(settings.copy(wrist = if (settings.wrist == Wrist.LEFT) Wrist.RIGHT else Wrist.LEFT, crownTowardHand = null)) }
         trackBtn = button { update(settings.copy(swapTrack = !settings.swapTrack)) }
         volBtn = button { update(settings.copy(swapVolume = !settings.swapVolume)) }
         hapticBtn = button { update(settings.copy(haptics = !settings.haptics)) }
         pcBtn = button { update(settings.copy(pcStream = !settings.pcStream)) }
-        listOf(startStop, wristBtn, trackBtn, volBtn, hapticBtn, pcBtn).forEach { root.addView(it) }
+        listOf(startStop, sensBtn, wristBtn, trackBtn, volBtn, hapticBtn, pcBtn).forEach { root.addView(it) }
         root.addView(TextView(this).apply {
             textSize = 11f; gravity = Gravity.CENTER; setPadding(0, 10, 0, 0)
             text = "Рука перед собой, экран вверх, замри на миг:\n" +
@@ -80,6 +86,9 @@ class MainActivity : Activity() {
     private fun render() {
         val s = settings
         startStop.text = if (LiveStatus.running) "■ Стоп" else "▶ Старт жестов"
+        sensBtn.text = "Чувствительность: " + when (s.sensitivity) {
+            Sensitivity.LOW -> "низкая"; Sensitivity.NORMAL -> "средняя"; Sensitivity.HIGH -> "высокая"
+        }
         wristBtn.text = "Рука: " + if (s.wrist == Wrist.LEFT) "левая" else "правая"
         trackBtn.text = "Треки: " + if (s.swapTrack) "от себя = ◀" else "от себя = ▶"
         volBtn.text = "Громкость: " + if (s.swapVolume) "вверх = тише" else "вверх = громче"
@@ -89,7 +98,7 @@ class MainActivity : Activity() {
             append("Жест: ").append(LiveStatus.lastGesture)
             if (LiveStatus.lastDelivery.isNotEmpty()) append("\n").append(LiveStatus.lastDelivery)
             append("\nOK ").append(LiveStatus.accepted.get()).append(" / отказ ").append(LiveStatus.rejected.get())
-            if (LiveStatus.lastReject.isNotEmpty()) append(" (").append(LiveStatus.lastReject).append(")")
+            if (LiveStatus.lastReject.isNotEmpty()) append("\nпоследний отказ: ").append(LiveStatus.lastReject)
             if (s.pcStream) append("\nПК ошибок: ").append(LiveStatus.pcFailures)
         }
     }

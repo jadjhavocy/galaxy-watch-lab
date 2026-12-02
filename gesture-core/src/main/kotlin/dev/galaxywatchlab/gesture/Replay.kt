@@ -28,6 +28,7 @@ fun main(args: Array<String>) {
                 val w = Wrist.valueOf(a.substringAfter('=').uppercase())
                 wear = wear.copy(wrist = w, crownTowardHand = w == Wrist.LEFT)
             }
+            a.startsWith("--sensitivity=") -> config = config.scaled(Sensitivity.valueOf(a.substringAfter('=').uppercase()).factor)
             a.startsWith("--crown-toward-hand=") -> wear = wear.copy(crownTowardHand = a.substringAfter('=').toBoolean())
             a == "--set" -> { config = applySetting(config, args[++i]) }
             a.startsWith("--") -> error("Unknown option $a")
@@ -36,7 +37,7 @@ fun main(args: Array<String>) {
         i++
     }
     if (paths.isEmpty()) {
-        println("Usage: replay [--wrist=left|right] [--crown-toward-hand=true|false] [--set name=value]... [-v] <file.jsonl|dir>...")
+        println("Usage: replay [--wrist=left|right] [--sensitivity=low|normal|high] [--crown-toward-hand=true|false] [--set name=value]... [-v] <file.jsonl|dir>...")
         println("Tunable: " + DetectorConfig::class.java.declaredFields.joinToString { it.name })
         return
     }
